@@ -6,7 +6,7 @@ import webbrowser
 class RenderRoot:
     def __init__(self, root):
         self.root = root
-        self.root.title("RenderRoot v1.0.2")
+        self.root.title("RenderRoot v1.0.3")
         self.root.geometry("500x820")
         
         # Official Color Palette
@@ -47,7 +47,6 @@ class RenderRoot:
                          bg=self.colors["bg"], fg=self.colors["accent"])
         header.pack()
         
-        # Fixed: Removed 'letterspace' and added manual spacing for the 'pro' look
         tagline = tk.Label(header_frame, text="V I D E O   P R O J E C T   A R C H I T E C T", 
                                 font=("Segoe UI", 7, "bold"),
                                 bg=self.colors["bg"], fg=self.colors["secondary"])
@@ -88,7 +87,7 @@ class RenderRoot:
                   bg=self.colors["bg"], fg=self.colors["accent"], relief="flat", 
                   font=("Segoe UI", 8, "bold"), cursor="hand2").pack(side="left", padx=15)
 
-        # Scrollable Folders
+        # --- SCROLLABLE FOLDERS SECTION (BUG FIX AREA) ---
         container = tk.Frame(self.root, bg=self.colors["bg"])
         container.pack(fill="both", expand=True, padx=40)
 
@@ -100,6 +99,9 @@ class RenderRoot:
         self.scrollbar.pack(side="right", fill="y")
         self.canvas.pack(side="left", fill="both", expand=True)
         self.canvas_window = self.canvas.create_window((0, 0), window=self.scroll_frame, anchor="nw")
+
+        # Bind MouseWheel to both Canvas and the scroll_frame (v1.0.3 Fix)
+        self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
         self.render_checkboxes()
         
@@ -121,11 +123,16 @@ class RenderRoot:
         link.pack(side="left")
         link.bind("<Button-1>", self.open_github)
         
-        tk.Label(self.root, text="v1.0.2", font=("Segoe UI", 7), bg=self.colors["bg"], 
+        tk.Label(self.root, text="v1.0.3", font=("Segoe UI", 7), bg=self.colors["bg"], 
                  fg=self.colors["primary"]).place(relx=0.98, rely=0.98, anchor="se")
 
         self.scroll_frame.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfig(self.canvas_window, width=e.width))
+
+    # Scroll Logic (v1.0.3 Fix)
+    def _on_mousewheel(self, event):
+        # Windows handles units differently than Linux/macOS
+        self.canvas.yview_scroll(int(-1*(event.delta/120)), "units")
 
     def render_checkboxes(self):
         for main_folder, subfolders in self.structure.items():
